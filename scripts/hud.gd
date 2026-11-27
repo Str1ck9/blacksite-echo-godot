@@ -22,6 +22,7 @@ var hit_t := 0.0
 var msg_t := 0.0
 var dmg_a := 0.0
 var paused := false
+var minimap
 
 
 func _ready() -> void:
@@ -51,13 +52,17 @@ func _ready() -> void:
 	ammo_l = _label(50, Vector2(W - 440, H - 92), Color(1.0, 0.85, 0.35), 400, HORIZONTAL_ALIGNMENT_RIGHT)
 	obj_l = _label(24, Vector2(40, 28), Color(1.0, 0.85, 0.4))
 	timer_l = _label(60, Vector2(0, 70), Color(1.0, 0.3, 0.2), W, HORIZONTAL_ALIGNMENT_CENTER)
-	msg_l = _label(26, Vector2(150, 110), Color(0.85, 0.95, 1.0), W - 300, HORIZONTAL_ALIGNMENT_CENTER)
+	msg_l = _label(26, Vector2(150, 110), Color(0.85, 0.95, 1.0), W - 480, HORIZONTAL_ALIGNMENT_CENTER)
 	msg_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	big_l = _label(88, Vector2(0, H * 0.3), Color(1.0, 0.3, 0.25), W, HORIZONTAL_ALIGNMENT_CENTER)
 	sub_l = _label(30, Vector2(0, H * 0.3 + 120), Color(1, 1, 1), W, HORIZONTAL_ALIGNMENT_CENTER)
 	pause_l = _label(48, Vector2(0, H * 0.4), Color(1, 1, 1), W, HORIZONTAL_ALIGNMENT_CENTER)
 	pause_l.text = "PAUSED\n\nClick to resume   ·   Q to quit"
 	pause_l.visible = false
+	minimap = preload("res://scripts/minimap.gd").new()
+	minimap.main = main
+	minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(minimap)
 
 
 func _label(sz: int, pos: Vector2, col: Color, width := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
@@ -152,7 +157,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	if event.is_action_pressed("map") and not paused:
+		minimap.mode = (minimap.mode + 1) % 3
+	elif event.is_action_pressed("pause"):
 		_set_paused(not paused)
 	elif paused and event is InputEventKey and event.pressed and event.keycode == KEY_Q:
 		get_tree().quit()

@@ -23,6 +23,8 @@ var hud
 var astar := AStarGrid2D.new()
 var doors: Array = []
 var pickups: Array = []
+var terminals: Array = []
+var revealed := PackedByteArray()
 var enemies: Array = []
 var fired := {}
 var flicker: Array = []
@@ -51,13 +53,14 @@ func _ready() -> void:
 	_build_env()
 	_build_level()
 	_build_astar()
+	revealed.resize(gw * gh)
 	hud = HudScript.new()
 	hud.main = self
 	add_child(hud)
 	_spawn_entities()
 	_play_ambient()
 	hud.objective("OBJECTIVE: Find the source of the signal")
-	hud.message("WASD move  ·  Mouse look  ·  SPACE / Click fire  ·  Right-click scope  ·  E use  ·  R reload  ·  1-6 weapons", 9.0)
+	hud.message("WASD move  ·  Mouse look  ·  SPACE / Click fire  ·  Right-click scope  ·  E use  ·  R reload  ·  1-6 weapons  ·  M map", 9.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	shot_dir = OS.get_environment("BSE_SHOT")
 	if shot_dir != "":
@@ -86,6 +89,7 @@ func _setup_input() -> void:
 	_act("w5", [KEY_5])
 	_act("w6", [KEY_6])
 	_act("aim", [], MOUSE_BUTTON_RIGHT)
+	_act("map", [KEY_M])
 	_act("pause", [KEY_ESCAPE])
 	_act("restart", [KEY_ENTER, KEY_KP_ENTER])
 
@@ -526,6 +530,7 @@ func _make_terminal(p: Vector3, e: Dictionary) -> void:
 	lab.modulate = Color(0.5, 0.95, 1.0)
 	lab.outline_size = 8
 	body.add_child(lab)
+	terminals.append(body)
 	body.set_meta("terminal", {"script": str(e.get("script", "")), "text": str(e.get("text", "")),
 		"used": false, "mat": smat, "light": l, "pos": Vector2(float(e["x"]), float(e["y"]))})
 
@@ -636,6 +641,13 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	var pp: Vector3 = player.global_position
+	var pcell := cell_of(pp)
+	for dy in range(-6, 7):
+		for dx in range(-6, 7):
+			var rx := pcell.x + dx
+			var ry := pcell.y + dy
+			if rx >= 0 and ry >= 0 and rx < gw and ry < gh and dx * dx + dy * dy <= 36:
+				revealed[ry * gw + rx] = 1
 	var now := Time.get_ticks_msec() * 0.001
 	for pk in pickups.duplicate():
 		var n: Node3D = pk["node"]
