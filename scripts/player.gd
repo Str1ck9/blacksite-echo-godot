@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## First-person player: movement, mouse look, flashlight, hitscan weapons.
 
 const WEAPONS := {
-	"wrench": {"name": "PIPE", "dmg": 45.0, "rate": 0.5, "melee": true, "range": 2.8, "pellets": 1,
+	"wrench": {"name": "KNIFE", "dmg": 55.0, "rate": 0.5, "melee": true, "range": 2.8, "pellets": 1,
 		"spread": 0.0, "mag": 0, "max": 0, "reload": 0.0, "auto": false, "kick": 0.03, "sfx": "swing"},
 	"pistol": {"name": "PISTOL", "dmg": 30.0, "rate": 0.22, "melee": false, "range": 80.0, "pellets": 1,
 		"spread": 0.008, "mag": 12, "max": 120, "reload": 1.1, "auto": false, "kick": 0.04, "sfx": "pistol"},
@@ -33,10 +33,10 @@ var bob_t := 0.0
 var shake := 0.0
 var kick := 0.0
 var keys := {}
-var owned := {"wrench": true, "pistol": true}
+var owned := {"wrench": true, "pistol": true, "shotgun": true, "rifle": true, "smg": true, "phaser": true}
 var cur := "pistol"
-var mag := {"wrench": 0, "pistol": 12, "shotgun": 0, "rifle": 0, "smg": 0, "phaser": 0}
-var reserve := {"wrench": 0, "pistol": 36, "shotgun": 0, "rifle": 0, "smg": 0, "phaser": 0}
+var mag := {"wrench": 0, "pistol": 12, "shotgun": 6, "rifle": 8, "smg": 50, "phaser": 100}
+var reserve := {"wrench": 0, "pistol": 36, "shotgun": 12, "rifle": 16, "smg": 100, "phaser": 0}
 var energy := 100.0
 var beaming := false
 var beam_idle := 0.0

@@ -99,6 +99,14 @@ func message(text: String, dur := 4.0) -> void:
 	msg_t = dur
 
 
+func weapons_hint() -> void:
+	var wl := _label(22, Vector2(40, H - 160), Color(0.8, 0.85, 0.95))
+	wl.text = "1 Knife   2 Pistol   3 Shotgun   4 Rifle   5 Machine gun   6 Phaser"
+	var tw := create_tween()
+	tw.tween_interval(14.0)
+	tw.tween_property(wl, "modulate:a", 0.0, 2.0)
+
+
 func objective(text: String) -> void:
 	obj_l.text = text
 
