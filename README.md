@@ -4,6 +4,6 @@
 
 **Run:** `godot --path .` (or open the folder in the Godot editor and press F5).
 
-**Controls:** WASD move · Mouse look · Space / Left-click fire · E use · R reload · 1–4 weapons · Shift sprint · Ctrl crouch · Esc pause
+**Controls:** WASD move · Mouse look · Space / Left-click fire · E use · R reload · 1–6 weapons · Right-click rifle scope · Shift sprint · Ctrl crouch · Esc pause
 
 **Screenshots:** `BSE_SHOT=/some/dir godot --path .` saves 5 frames and quits.

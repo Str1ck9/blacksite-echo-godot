@@ -75,7 +75,7 @@ func _label(sz: int, pos: Vector2, col: Color, width := 0.0, align := HORIZONTAL
 	return l
 
 
-func viewmodel(id: String, firing: bool, bob: Vector2, reloading: bool, kick: float, dead: bool) -> void:
+func viewmodel(id: String, firing: bool, bob: Vector2, reloading: bool, kick: float, dead: bool, s := 4.8) -> void:
 	vm.visible = not dead
 	var t: Texture2D = main.tex("sprites/weapon_" + id + ("_fire" if firing else ""))
 	if t == null:
@@ -83,7 +83,6 @@ func viewmodel(id: String, firing: bool, bob: Vector2, reloading: bool, kick: fl
 	if t == null:
 		return
 	vm.texture = t
-	var s := 4.8
 	var sz := t.get_size() * s
 	vm.size = sz
 	vm.position = Vector2((W - sz.x) / 2.0 + bob.x + 40.0,
@@ -139,6 +138,8 @@ func _process(delta: float) -> void:
 	weapon_l.text = w["name"]
 	if w["melee"]:
 		ammo_l.text = ""
+	elif w.get("beam", false):
+		ammo_l.text = "ENERGY %d%%" % int(p.energy)
 	elif p.reload_t > 0.0:
 		ammo_l.text = "RELOADING"
 	else:

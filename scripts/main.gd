@@ -57,7 +57,7 @@ func _ready() -> void:
 	_spawn_entities()
 	_play_ambient()
 	hud.objective("OBJECTIVE: Find the source of the signal")
-	hud.message("WASD move  ·  Mouse look  ·  SPACE / Click fire  ·  E use  ·  R reload  ·  1-4 weapons  ·  Shift sprint", 9.0)
+	hud.message("WASD move  ·  Mouse look  ·  SPACE / Click fire  ·  Right-click scope  ·  E use  ·  R reload  ·  1-6 weapons", 9.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	shot_dir = OS.get_environment("BSE_SHOT")
 	if shot_dir != "":
@@ -83,6 +83,9 @@ func _setup_input() -> void:
 	_act("w2", [KEY_2])
 	_act("w3", [KEY_3])
 	_act("w4", [KEY_4])
+	_act("w5", [KEY_5])
+	_act("w6", [KEY_6])
+	_act("aim", [], MOUSE_BUTTON_RIGHT)
 	_act("pause", [KEY_ESCAPE])
 	_act("restart", [KEY_ENTER, KEY_KP_ENTER])
 
@@ -382,7 +385,7 @@ func _spawn_entities() -> void:
 				doors.append(d)
 			"keycard_red", "keycard_blue", "keycard_yellow":
 				_make_pickup("key", t.substr(8), p)
-			"spawn_pistol", "spawn_shotgun", "spawn_smg":
+			"spawn_pistol", "spawn_shotgun", "spawn_smg", "spawn_rifle", "spawn_phaser":
 				_make_pickup("weapon", t.substr(6), p)
 			"ammo_box":
 				_make_pickup("ammo", "", p)
@@ -424,7 +427,7 @@ func _make_pickup(kind: String, val: String, p: Vector3) -> void:
 			label = val.to_upper() + " KEYCARD"
 		"weapon":
 			col = Color(1.0, 0.6, 0.2)
-			label = val.to_upper()
+			label = str(player.WEAPONS[val]["name"]) if player else val.to_upper()
 		"ammo":
 			col = Color(1.0, 0.85, 0.3)
 		"health":
@@ -469,7 +472,7 @@ func _collect(pk: Dictionary) -> bool:
 			hud.message(val.to_upper() + " KEYCARD acquired", 3.0)
 		"weapon":
 			player.give_weapon(val)
-			hud.message(val.to_upper() + " acquired  —  press %d" % (player.ORDER.find(val) + 1), 3.0)
+			hud.message(str(player.WEAPONS[val]["name"]) + " acquired  —  press %d" % (player.ORDER.find(val) + 1), 3.0)
 		"ammo":
 			player.add_ammo()
 			hud.message("Ammunition", 1.5)
@@ -739,10 +742,13 @@ func _shots() -> void:
 		if k == 2:
 			player.switch("shotgun", true)
 		if k == 3:
-			player.switch("smg", true)
-	if sub == 76 and k >= 2:
+			player.switch("rifle", true)
+		if k == 4:
+			player.switch("phaser", true)
+	if sub == 76 and k >= 2 and k != 4:
 		player.cooldown = 0.0
 		player.fire()
+	player.force_beam = k == 4 and sub >= 50
 	if sub == 80:
 		DirAccess.make_dir_recursive_absolute(shot_dir)
 		get_viewport().get_texture().get_image().save_png(shot_dir + "/shot_%d.png" % k)

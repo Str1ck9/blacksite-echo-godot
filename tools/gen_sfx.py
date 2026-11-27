@@ -91,6 +91,12 @@ def main():
     save("alarm", al * 0.8, 0.45)
     save("beep", sine(1000, 0.09) * env(int(SR * 0.09), 0.002, 10), 0.4)
     save("alert", np.concatenate([sine(880, 0.08), sine(1320, 0.12)]) * 0.8, 0.4)
+    save("rifle", gunshot(0.9, 10, 110, 6, crack=1.6), 0.95)
+    dp = 1.0
+    tp = t(dp)
+    whine = (np.sin(2 * np.pi * (880 * tp + 30 * np.sin(2 * np.pi * 6 * tp) / (2 * np.pi * 6))) * 0.5
+             + np.sin(2 * np.pi * 1320 * tp) * 0.25 + np.sin(2 * np.pi * 440 * tp) * 0.3)
+    save("phaser", whine + 0.15 * lowpass(noise(dp), 3), 0.45)
     # Ambient: 6s seamless-ish loop of hum, harmonics and air.
     d = 6.0
     tt = t(d)

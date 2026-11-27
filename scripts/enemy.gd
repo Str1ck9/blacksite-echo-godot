@@ -199,16 +199,17 @@ func _animate(moving: bool) -> void:
 	sprite.modulate = Color(1.6, 0.6, 0.6) if hurt_t > 0.0 else Color(0.85, 0.85, 0.9)
 
 
-func hit(dmg: float, pos: Vector3, dir: Vector3) -> void:
+func hit(dmg: float, pos: Vector3, dir: Vector3, fx := true) -> void:
 	if dead:
 		return
 	hp -= dmg
 	hurt_t = 0.13
 	alert = true
 	var organic := kind == "guard"
-	main.impact(pos, -dir, Color(0.75, 0.04, 0.03) if organic else Color(1.0, 0.7, 0.25), 10)
-	main.play_sfx("hit_flesh" if organic else "hit_metal", pos, -2.0)
-	velocity += dir * (2.5 if kind != "heavy" else 0.4)
+	if fx:
+		main.impact(pos, -dir, Color(0.75, 0.04, 0.03) if organic else Color(1.0, 0.7, 0.25), 10)
+		main.play_sfx("hit_flesh" if organic else "hit_metal", pos, -2.0)
+		velocity += dir * (2.5 if kind != "heavy" else 0.4)
 	if hp <= 0.0:
 		_die()
 
